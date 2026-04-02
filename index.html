@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIVE Rewards Dashboard</title>
+    <style>
+        :root {
+            --tk-red: #fe2c55;
+            --tk-gray: #f1f1f2;
+            --tk-text-gray: #8a8b91;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #fff;
+            margin: 0; padding: 0; color: #161823;
+            overflow-x: hidden;
+        }
+
+        /* --- Header & Balance --- */
+        .header-container { padding: 30px 20px; text-align: center; }
+        .label-sm { font-size: 13px; color: var(--tk-text-gray); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px;}
+        .balance-main { font-size: 44px; font-weight: 800; margin: 5px 0; }
+        
+        .coin-header-display {
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px; font-size: 20px; font-weight: 700; margin-top: 10px;
+        }
+
+        /* --- Friends Section --- */
+        .section-box { padding: 20px; border-top: 8px solid #f8f8f8; }
+        .friends-list { display: flex; gap: 15px; overflow-x: auto; padding: 10px 0; scrollbar-width: none; }
+        .friends-list::-webkit-scrollbar { display: none; }
+        
+        .friend-item { text-align: center; min-width: 75px; cursor: pointer; }
+        .friend-item img { 
+            width: 64px; height: 64px; border-radius: 50%; 
+            border: 2px solid var(--tk-red); padding: 2px;
+            transition: transform 0.2s;
+        }
+        .friend-item:active img { transform: scale(0.9); }
+        .friend-item span { display: block; font-size: 12px; margin-top: 6px; font-weight: 600; }
+
+        /* --- Recharge Grid --- */
+        .recharge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+        .coin-card {
+            background: var(--tk-gray); padding: 15px 5px; border-radius: 8px;
+            text-align: center; cursor: pointer; border: 1.5px solid transparent;
+        }
+        .coin-card:active { border-color: var(--tk-red); background: #fff0f3; }
+        .card-amt { font-weight: bold; font-size: 16px; }
+        .card-price { font-size: 12px; color: var(--tk-text-gray); }
+
+        /* --- Transaction History --- */
+        .history-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 0; border-bottom: 1px solid #f1f1f2;
+            animation: slideIn 0.4s ease-out;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .hist-title { font-size: 15px; font-weight: 600; margin: 0; }
+        .hist-date { font-size: 12px; color: var(--tk-text-gray); margin-top: 4px; }
+        .amt-pos { color: var(--tk-red); font-weight: 700; }
+        .amt-neg { color: #161823; font-weight: 700; }
+
+        /* --- Modals --- */
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 999;
+        }
+        .modal {
+            background: white; width: 85%; max-width: 320px; padding: 25px;
+            border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        input#coinInput {
+            width: 100%; padding: 14px; margin: 20px 0; border: 1px solid #ddd;
+            border-radius: 10px; font-size: 20px; text-align: center; box-sizing: border-box;
+        }
+        .btn-red { background: var(--tk-red); color: white; border: none; padding: 14px; width: 100%; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 16px; }
+        .btn-gray { background: var(--tk-gray); color: #000; border: none; padding: 14px; width: 100%; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <div class="label-sm">Total balance</div>
+        <h1 class="balance-main">$ 3.51</h1>
+        <div class="coin-header-display">
+            <span style="color:#facc15">🪙</span>
+            <span id="coinBalanceDisplay">42,472,976</span>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <div class="label-sm">Send to Friends</div>
+        <div class="friends-list">
+            <div class="friend-item" onclick="openSendModal('Alex')">
+                <img src="https://i.pravatar.cc/150?u=a1"><span>Alex</span>
+            </div>
+            <div class="friend-item" onclick="openSendModal('Sarah')">
+                <img src="https://i.pravatar.cc/150?u=a2"><span>Sarah</span>
+            </div>
+            <div class="friend-item" onclick="openSendModal('Mike')">
+                <img src="https://i.pravatar.cc/150?u=a3"><span>Mike</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <div class="label-sm">Quick Recharge</div>
+        <div class="recharge-grid">
+            <div class="coin-card" onclick="rechargeFast(100)">
+                <div class="card-amt">🪙 100</div><div class="card-price">£1.29</div>
+            </div>
+            <div class="coin-card" onclick="rechargeFast(500)">
+                <div class="card-amt">🪙 500</div><div class="card-price">£5.99</div>
+            </div>
+            <div class="coin-card" onclick="rechargeFast(1000)">
+                <div class="card-amt">🪙 1k</div><div class="card-price">£10.99</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box" id="historyContainer">
+        <div class="label-sm">Transactions</div>
+        <div id="historyList">
+            </div>
+    </div>
+
+    <div id="inputModal" class="overlay">
+        <div class="modal">
+            <h3 id="modalFriendName">Send Coins</h3>
+            <input type="number" id="coinInput" placeholder="Enter amount">
+            <button class="btn-red" onclick="processSend()">Confirm</button>
+            <button class="btn-gray" onclick="closeModals()">Cancel</button>
+        </div>
+    </div>
+
+    <div id="successModal" class="overlay">
+        <div class="modal">
+            <div style="font-size: 60px; color: #22c55e;">✓</div>
+            <h2 style="margin: 10px 0;">Successful</h2>
+            <p id="successDetail" style="color: var(--tk-text-gray);"></p>
+            <button class="btn-red" onclick="closeModals()" style="margin-top:20px;">Done</button>
+        </div>
+    </div>
+
+    <script>
+        let currentFriend = "";
+        let coinBalance = 42472976;
+
+        function openSendModal(name) {
+            currentFriend = name;
+            document.getElementById('modalFriendName').innerText = "Send to " + name;
+            document.getElementById('inputModal').style.display = 'flex';
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.overlay').forEach(el => el.style.display = 'none');
+            document.getElementById('coinInput').value = "";
+        }
+
+        function addHistory(title, amount, isPositive) {
+            const list = document.getElementById('historyList');
+            const date = new Date().toLocaleString();
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            item.innerHTML = `
+                <div>
+                    <p class="hist-title">${title}</p>
+                    <p class="hist-date">${date}</p>
+                </div>
+                <div class="${isPositive ? 'amt-pos' : 'amt-neg'}">
+                    ${isPositive ? '+' : '-'}${amount.toLocaleString()} 🪙
+                </div>
+            `;
+            list.prepend(item);
+        }
+
+        function processSend() {
+            const amount = parseInt(document.getElementById('coinInput').value);
+            if (!amount || amount <= 0) return;
+
+            coinBalance -= amount;
+            updateUI();
+            addHistory(`Sent to ${currentFriend}`, amount, false);
+            
+            closeModals();
+            document.getElementById('successDetail').innerText = `Successfully sent ${amount.toLocaleString()} coins to ${currentFriend}.`;
+            document.getElementById('successModal').style.display = 'flex';
+        }
+
+        function rechargeFast(amt) {
+            coinBalance += amt;
+            updateUI();
+            addHistory("Recharge", amt, true);
+            document.getElementById('successDetail').innerText = `Added ${amt.toLocaleString()} coins to your balance.`;
+            document.getElementById('successModal').style.display = 'flex';
+        }
+
+        function updateUI() {
+            document.getElementById('coinBalanceDisplay').innerText = coinBalance.toLocaleString();
+        }
+
+        // Initial entry
+        addHistory("Welcome Bonus", 1000, true);
+    </script>
+</body>
+</html>
